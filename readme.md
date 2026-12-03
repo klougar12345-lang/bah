@@ -6,6 +6,6 @@
 > démarrage **46 s → 8 s**, saccades **42 % → 8,5 %**.
 > Détail, mesures et procédure de compilation : **[POURQUOI-CE-FORK.md](POURQUOI-CE-FORK.md)**.
 
-~~All informations about this app are here : https://cyri1.github.io/~~
+Projet d'origine : **https://github.com/Cyri129/bah** — l'ancien site `cyri1.github.io` n'existe plus (erreur 404).
 
 This app is depreciated, the new one is here : https://play.google.com/store/apps/details?id=com.telmi.player

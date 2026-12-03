@@ -67,6 +67,6 @@ adb shell appops set com.bah.app MANAGE_EXTERNAL_STORAGE allow
 
 ## 5. Licence
 
-Le projet d'origine est sous **GPL-3.0** ; ce fork le reste. Les corrections sont proposées dans
+Le projet d'origine — **https://github.com/Cyri129/bah** — est sous **GPL-3.0** ; ce fork le reste. Les corrections sont proposées dans
 l'espoir qu'elles remontent en amont — elles ne dépendent d'aucun matériel particulier et profitent à
 n'importe quel appareil modeste.
