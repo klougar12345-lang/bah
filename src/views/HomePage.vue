@@ -42,11 +42,12 @@
               message="Glisser à gauche pour accéder aux préférences" :duration="250"
               @didDismiss="storyStore.prefClicked = false" position="top"></ion-toast>
               
-            <swiper :loop="true" v-show="storyStore.slidesVisible" :modules="modules" :effect="'flip'" @swiper="onSwiper"
-              @realIndexChange="useReadAudioActiveSlide()" class="mySwiper2" :thumbs="storyStore.swiper">
+            <swiper :loop="true" v-show="storyStore.slidesVisible" :modules="modules" @swiper="onSwiper"
+              @realIndexChange="surChangementDePage" class="mySwiper2" :thumbs="storyStore.swiper">
               <swiper-slide v-for="(slide, index) in storyStore.activeSlides" :key="index">
-                <ion-img @click="storeActiveStoryIndex(index), handleSlideClick(slide.okTransition)"
-                  :src="useConvertPath(slide.name + '/assets/' + slide.image)">
+                <ion-img :key="index + (proche(index) ? ':chargee' : ':attente')"
+                  @click="storeActiveStoryIndex(index), handleSlideClick(slide.okTransition)"
+                  :src="proche(index) ? useConvertPath(slide.name + '/assets/' + slide.image) : ''">
                 </ion-img>
               </swiper-slide>
             </swiper>
@@ -114,7 +115,6 @@ import { Swiper, SwiperSlide } from "swiper/vue";
 import "swiper/css";
 import "swiper/css/effect-flip";
 import "@ionic/vue/css/ionic-swiper.css";
-import { EffectFlip } from "swiper";
 import { useConvertPath } from '../composables/convertPath';
 import { usePermissionsCheck } from '../composables/permissionsCheck';
 import { useCreateNomedia } from '../composables/createNomedia';
@@ -123,12 +123,27 @@ import { findNextStageNodes, findNextActionNode, detectTypeOfStageNode, displayS
 import { useStoryStore } from '../stores/StoryStores';
 import { ScreenBrightness } from '@capacitor-community/screen-brightness';
 
-
+// Charger les 99 couvertures d'un coup coûte ~0,4 s de requête chacune, soit une
+// quarantaine de secondes pendant lesquelles l'application ne répond à rien.
+// On ne charge que la fenêtre autour de l'histoire affichée ; la clé changeante
+// force Ionic à recréer l'image quand elle entre dans la fenêtre.
+const indexCourant = ref(0);
+const PORTEE_COUVERTURES = 3;
+function proche(index) {
+  return Math.abs(index - indexCourant.value) <= PORTEE_COUVERTURES || index < 4;
+}
+function surChangementDePage(sw) {
+  if (sw && typeof sw.realIndex === 'number') {
+    indexCourant.value = sw.realIndex;
+  }
+  useReadAudioActiveSlide();
+}
 
 const storyStore = useStoryStore();
 const slidingElements = ref();
 
-const modules = [EffectFlip];
+// Effet 3D flip retire : animation saccadee sur le GPU de 2014.
+const modules = [];
 const router = useRouter();
 onBeforeMount(() => {
   initHowlers();
@@ -263,43 +278,16 @@ function storeActiveStoryIndex(index) {
 
 var oldOkTransition;
 function handleSlideClick(okTransition) {
-  console.log('////HANDLING CLICK////')
   if ((okTransition?.actionNode === oldOkTransition?.actionNode) && (okTransition?.optionIndex === oldOkTransition?.optionIndex)) {
-    console.log('preventing home button loop')
-    console.log('actionNode :')
-    console.log(okTransition?.actionNode)
-    console.log('old actionNode :')
-    console.log(oldOkTransition?.actionNode)
-    console.log('/*/*/*/*/*/*/*/*/*/*/*/*')
-    console.log('optionIndex :')
-    console.log(okTransition?.optionIndex)
-    console.log('old optionIndex :')
-    console.log(oldOkTransition?.optionIndex)
     storyStore.homeTransition = null
     oldOkTransition = null
     homeButton()
     return
   }
-  console.log(okTransition)
-  console.log(oldOkTransition)
   oldOkTransition = okTransition;
-  console.log('searching nextStageNode with okTransition...')
-  console.log(okTransition)
-  console.log('......................')
   var nextStageNodes = findNextStageNodes(okTransition)
-  console.log('found nextStageNodes :')
-  console.log(nextStageNodes)
-  console.log('......................')
-  console.log('searching nextActionNode with nextStageNodes...')
   var nextActionNode = findNextActionNode(nextStageNodes)
-  console.log('found nextActionNode  :')
-  console.log(nextActionNode)
-  console.log('......................')
-  console.log('detecting type of actionNode...')
   var typeOfActionNode = detectTypeOfStageNode(nextActionNode)
-  console.log('detected type of action node :')
-  console.log(typeOfActionNode)
-  console.log('/////////////////////')
 
   if (typeOfActionNode.type === 'audioSlideSet') {
     useReadAudioActiveSlideSet(nextActionNode.audio)
@@ -345,7 +333,6 @@ function handleSlideClick(okTransition) {
     })
   }
   else {
-    console.log('no match')
   }
 }
 </script>
@@ -482,8 +469,9 @@ import { FreeMode, Navigation, Thumbs } from 'swiper';
 <swiper :loop="true" :spaceBetween="10" :slidesPerView="4" :freeMode="true"
               :watchSlidesProgress="true" :modules="[FreeMode, Navigation, Thumbs]" class="mySwiper">
               <swiper-slide v-for="(slide, index) in storyStore.activeSlides" :key="index">
-                <ion-img @click="storeActiveStoryIndex(index), handleSlideClick(slide.okTransition)"
-                  :src="useConvertPath(slide.name + '/assets/' + slide.image)">
+                <ion-img :key="index + (proche(index) ? ':chargee' : ':attente')"
+                  @click="storeActiveStoryIndex(index), handleSlideClick(slide.okTransition)"
+                  :src="proche(index) ? useConvertPath(slide.name + '/assets/' + slide.image) : ''">
                 </ion-img>
               </swiper-slide>
             </swiper>

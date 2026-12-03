@@ -20,13 +20,11 @@ export function initHowlers() {
 }
 
 export function useReadAudioActiveSlide() {
-  console.log('read audio active slide');
   const storyStore = useStoryStore();
   if (
     storyStore.isAudioActiveSlideSetPlaying ||
     storyStore.activeSlides.length === 0
   ) {
-    console.log('returned');
     return;
   }
   var convertedPath = useConvertPath(
@@ -43,7 +41,6 @@ export function useReadAudioActiveSlide() {
 }
 
 export function useReadAudioActiveSlideSet(audio) {
-  console.log('read audio active slide set');
   const storyStore = useStoryStore();
   storyStore.isAudioActiveSlideSetPlaying = true;
   var convertedPath = useConvertPath(
@@ -60,7 +57,6 @@ export function useReadAudioActiveSlideSet(audio) {
 }
 
 export function useReadAudioStory(audio) {
-  console.log('read story');
   const storyStore = useStoryStore();
   storyStore.isAudioActiveSlideSetPlaying = false;
   var convertedPath = useConvertPath(
@@ -70,7 +66,6 @@ export function useReadAudioStory(audio) {
   );
   storyStore.storyAudioHowl.once('load', function () {
     storyStore.storyDuration = storyStore.storyAudioHowl.duration()
-    console.log(storyStore.storyDuration);
   })
   storyStore.activeAudioSlideHowl.stop();
   storyStore.activeAudioSlideSetHowl.stop();
@@ -86,22 +81,17 @@ export function useReadAudioSleepModeStories() {
   var playlist = storyStore.selectedStories;
   storyStore.storyAudioSleepModeSlideHowl.stop();
 
-  console.log('Loaded playlist list : ');
-  console.log(playlist);
 
   var i = 0;
   storyStore.storyAudioSleepModeHowl.on('end', function () {
     i++;
     if (i === playlist.length) {
-      console.log('Playlist end');
       (async () => {
         const brightness = -1;
         await ScreenBrightness.setBrightness({ brightness });
-        console.log(await ScreenBrightness.getBrightness());
       })();
       return;
     } else {
-      console.log('Playlist next audio');
       storyStore.storyAudioSleepModeHowl.stop();
       storyStore.storyAudioSleepModeHowl.unload();
       storyStore.storyAudioSleepModeHowl._queue = [];
@@ -112,11 +102,9 @@ export function useReadAudioSleepModeStories() {
   });
 
   if (i === 0) {
-    console.log('Playlist first audio');
     (async () => {
       const brightness = 0.1;
       await ScreenBrightness.setBrightness({ brightness });
-      console.log(await ScreenBrightness.getBrightness());
     })();
 
     // nothing else

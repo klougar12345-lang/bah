@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { markRaw } from 'vue';
 import { storiesIndex } from '../data/storiesIndex';
 import { Preferences } from '@capacitor/preferences';
 
@@ -46,11 +47,8 @@ export const useStoryStore = defineStore('StoryStore', {
     fillStoriesIndex() {
       Preferences.get({ key: 'storagePath' })
         .then((result) => {
-          if (result.value === null) {
-            this.storagePath = '/sdcard/Documents/packs/';
-          } else {
-            this.storagePath = result.value;
-          }
+          this.storagePath =
+            result.value === null ? '/sdcard/Documents/packs/' : result.value;
         })
         .then(() =>
           storiesIndex()
@@ -62,7 +60,6 @@ export const useStoryStore = defineStore('StoryStore', {
                 var filteredData = result.data.filter(function (el) {
                   return !arr.includes(el.name);
                 });
-                // alphabetic order
                 filteredData.sort((a, b) => {
                   const titleA = a.name.toUpperCase();
                   const titleB = b.name.toUpperCase();
@@ -74,8 +71,7 @@ export const useStoryStore = defineStore('StoryStore', {
                   }
                   return 0;
                 });
-                /////
-                this.stories = filteredData;
+                this.stories = markRaw(filteredData);
               }
             })
             .then(() => {
@@ -149,7 +145,6 @@ export const useStoryStore = defineStore('StoryStore', {
     async loadUnofficialStoreData() {
       let lists = this.remoteStoriesLists;
       var fullData = [];
-      console.log(lists);
       if (lists.length) {
         for (let url of lists) {
           let response = await fetch(url);
@@ -160,7 +155,6 @@ export const useStoryStore = defineStore('StoryStore', {
         for (let array of fullData) {
           mergedData.push(...array);
         }
-        console.log(mergedData);
         this.unofficialStore = mergedData;
       }
     },
