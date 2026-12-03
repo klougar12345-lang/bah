@@ -1,7 +1,7 @@
 import { Howl } from 'howler';
 import { useConvertPath } from './convertPath';
 import { useStoryStore } from '../stores/StoryStores';
-import { ScreenBrightness } from '@capacitor-community/screen-brightness';
+import { useDefaultBrightness, useCustomBrightness} from '../composables/brightness'
 
 export function initHowlers() {
   const storyStore = useStoryStore();
@@ -86,10 +86,7 @@ export function useReadAudioSleepModeStories() {
   storyStore.storyAudioSleepModeHowl.on('end', function () {
     i++;
     if (i === playlist.length) {
-      (async () => {
-        const brightness = -1;
-        await ScreenBrightness.setBrightness({ brightness });
-      })();
+      useDefaultBrightness();
       return;
     } else {
       storyStore.storyAudioSleepModeHowl.stop();
@@ -103,8 +100,7 @@ export function useReadAudioSleepModeStories() {
 
   if (i === 0) {
     (async () => {
-      const brightness = 0.1;
-      await ScreenBrightness.setBrightness({ brightness });
+      useCustomBrightness(0.1)
     })();
 
     // nothing else

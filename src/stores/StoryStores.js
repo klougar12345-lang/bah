@@ -38,6 +38,7 @@ export const useStoryStore = defineStore('StoryStore', {
       storagePath: '',
       storyAudioSleepModeSlideHowl: {},
       isButtonsMode: false,
+      isDynamicBrightness: true,
       IsUptoDate: true,
       deviceInfos: {},
       popup: {},
@@ -116,6 +117,15 @@ export const useStoryStore = defineStore('StoryStore', {
           this.isButtonsMode = false;
         } else {
           this.isButtonsMode = JSON.parse(result.value);
+        }
+      });
+      Preferences.get({ key: 'isDynamicBrightness' }).then((result) => {
+        if (result.value === null) {
+          // Par défaut on garde le comportement d'origine : l'écran s'éteint
+          // pendant la lecture d'une histoire. L'option permet de le désactiver.
+          this.isDynamicBrightness = true;
+        } else {
+          this.isDynamicBrightness = JSON.parse(result.value);
         }
       });
       Preferences.get({ key: 'unfavoriteStories' }).then((result) => {
