@@ -59,6 +59,13 @@
                 ce bouton ouvre le panneau système, où l'interrupteur tient en un geste.</p>
             </ion-text>
           </ion-item>
+          <ion-item>
+            <ion-label>
+              <h3>Réglages Android</h3>
+              <p>Son, affichage, applications</p>
+            </ion-label>
+            <ion-button slot="end" size="small" @click="ouvrirReglages">Ouvrir</ion-button>
+          </ion-item>
         </ion-card-content>
       </ion-card>
       <ion-card>
@@ -151,6 +158,10 @@ function ouvrirWifi() {
   WifiPanel.ouvrir()
     .then(() => setTimeout(rafraichirWifi, 1500))
     .catch(() => {});
+}
+
+function ouvrirReglages() {
+  WifiPanel.ouvrirReglages().catch(() => {});
 }
 
 onMounted(rafraichirWifi);

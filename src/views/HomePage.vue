@@ -1,6 +1,11 @@
 <template>
   <ion-page>
     <ion-content :color="storyStore.theme + 'prim'" :fullscreen="true">
+      <!-- Niveau de batterie : la barre d'état d'Android est masquée par le mode
+           kiosque, on affiche donc l'information directement dans l'interface. -->
+      <div v-if="niveauBatterie >= 0" class="badge-batterie">
+        {{ niveauBatterie }} %{{ enCharge ? ' ⚡' : '' }}
+      </div>
       <ion-grid class="ion-no-padding full-height">
         <ion-row class="top-row">
           <ion-col size="10">
@@ -88,9 +93,37 @@
   </ion-page>
 </template>
 
+<style>
+.badge-batterie {
+  position: absolute;
+  top: 2px;
+  left: 10px;
+  font-size: 12px;
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 10;
+}
+</style>
+
 <script setup>
 import { onMounted, onBeforeMount } from "vue";
 import { useRouter } from 'vue-router';
+import { registerPlugin } from '@capacitor/core';
+
+// même pont natif que les réglages : lecture du niveau de batterie
+const PontBatterie = registerPlugin('WifiPanel');
+const niveauBatterie = ref(-1);
+const enCharge = ref(false);
+
+async function majBatterie() {
+  try {
+    const etat = await PontBatterie.niveau();
+    niveauBatterie.value = etat.niveau;
+    enCharge.value = !!etat.charge;
+  } catch (err) {
+    niveauBatterie.value = -1;
+  }
+}
 import AudioRange from '../components/AudioRange.vue'
 import {
   IonImg,
@@ -150,6 +183,7 @@ onBeforeMount(() => {
   storyStore.setPreferences()
 })
 
+onMounted(() => { majBatterie(); setInterval(majBatterie, 60000); });
 onMounted(() => {
   usePermissionsCheck().then((result) => {
     if (!result) {

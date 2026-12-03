@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Aucun pouvoir n'est déclaré : l'application n'utilise que les capacités du
+  « propriétaire d'appareil » (mode verrouillé, restrictions, barre d'état).
+  <wipe-data /> et <reset-password /> ont été retirés volontairement : une
+  seule erreur de code pourrait effacer les 5,6 Go d'histoires et la clé ADB.
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies />
+</device-admin>
