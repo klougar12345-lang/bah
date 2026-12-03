@@ -43,6 +43,26 @@
       </ion-card>
       <ion-card>
         <ion-card-header>
+          <ion-card-title>Connexion :</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item>
+            <ion-label>
+              <h3>Wi-Fi</h3>
+              <p>{{ wifiTexte }}</p>
+            </ion-label>
+            <ion-button slot="end" size="small" @click="ouvrirWifi">Réglages</ion-button>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-text color="medium">
+              <p>Android interdit à une application d'allumer le Wi-Fi elle-même depuis 2019 :
+                ce bouton ouvre le panneau système, où l'interrupteur tient en un geste.</p>
+            </ion-text>
+          </ion-item>
+        </ion-card-content>
+      </ion-card>
+      <ion-card>
+        <ion-card-header>
           <ion-card-title>Paramètres du contenu :</ion-card-title>
         </ion-card-header>
         <ion-card-content>
@@ -103,12 +123,37 @@ import {
   IonSelect,
   IonSelectOption,
   IonToggle,
+  IonText,
 } from "@ionic/vue";
 import { Preferences } from '@capacitor/preferences';
+import { registerPlugin } from '@capacitor/core';
+import { ref, computed, onMounted } from 'vue';
 import { useStoryStore } from '../stores/StoryStores';
 import { useHighBrightness, useDefaultBrightness } from '../composables/brightness';
 
 const storyStore = useStoryStore();
+
+// Pont natif : Android ne laisse plus une application basculer le Wi-Fi.
+const WifiPanel = registerPlugin('WifiPanel');
+const wifiActif = ref(false);
+const wifiTexte = computed(() => (wifiActif.value ? 'Activé' : 'Coupé'));
+
+async function rafraichirWifi() {
+  try {
+    const etat = await WifiPanel.etat();
+    wifiActif.value = !!etat.actif;
+  } catch (err) {
+    wifiActif.value = false;
+  }
+}
+
+function ouvrirWifi() {
+  WifiPanel.ouvrir()
+    .then(() => setTimeout(rafraichirWifi, 1500))
+    .catch(() => {});
+}
+
+onMounted(rafraichirWifi);
 
 function changeTheme(event) {
   Preferences.set({
